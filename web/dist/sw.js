@@ -1,6 +1,6 @@
 // Increment the release when changing the app shell or bundled illustrations.
 const prefix = 'swipelook-shell:' + self.registration.scope + ':';
-const cacheName = prefix + '3';
+const cacheName = prefix + '4';
 const illustrationNames = [
   'top-1', 'top-2', 'top-3', 'bottom-1', 'bottom-2', 'bottom-3',
   'shoe-1', 'shoe-2', 'shoe-3', 'bag', 'socks', 'coat', 'shades', 'bunny', 'beret', 'pearls', 'vest', 'jacket', 'scarf'

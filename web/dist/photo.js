@@ -49,7 +49,7 @@ function cutBackdrop(source, tolerance) {
   return result;
 }
 
-export async function editPhoto(file) {
+export async function editPhoto(file, {autoCut = false} = {}) {
   if (!file) return null;
   const image = new Image();
   const url = URL.createObjectURL(file);
@@ -121,6 +121,25 @@ export async function editPhoto(file) {
     control("sizeLabel").hidden = !erase;
     control("undo").disabled = !strokes.length;
     canvas.style.touchAction = cut && erase ? "none" : "pan-y";
+  }
+  if (autoCut) {
+    const candidate = cutBackdrop(original, Number(control("tolerance").value));
+    let visible = 0, removed = 0;
+    for (let alpha = 3; alpha < original.data.length; alpha += 4) {
+      if (!original.data[alpha]) continue;
+      visible++;
+      if (!candidate.data[alpha]) removed++;
+    }
+    // A nearly blank or unchanged mask is a poor first preview.
+    const fraction = visible ? removed / visible : 0;
+    cut = fraction >= 0.025 && fraction <= 0.985;
+    if (cut) trimmed = candidate;
+    const feedback = document.createElement("p");
+    feedback.textContent = cut
+      ? "Recorte automático listo. Revisa los bordes antes de usar la foto."
+      : "Se conservó la original. Prueba Quitar fondo para ajustar el recorte.";
+    dialog.querySelector("h2").after(feedback);
+    render();
   }
   control("cut").onclick = () => { cut = true; render(); };
   control("original").onclick = () => { cut = false; erase = false; render(); };
