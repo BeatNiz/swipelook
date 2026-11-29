@@ -1,0 +1,21 @@
+name: Verificar iOS
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar para simulador
+        run: xcodebuild -project SwipeLook.xcodeproj -scheme SwipeLook -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Arrancar SwipeLook
+        run: |
+          device=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for devices in json.load(sys.stdin)["devices"].values() for d in devices if d["name"].startswith("iPhone")))')
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" build/Build/Products/Debug-iphonesimulator/SwipeLook.app
+          xcrun simctl launch "$device" com.beatniz.swipelook
+          sleep 4
+          xcrun simctl spawn "$device" launchctl list | awk '/UIKitApplication:com.beatniz.swipelook/ && $1 ~ /^[0-9]+$/ {live=1} END {exit !live}'
