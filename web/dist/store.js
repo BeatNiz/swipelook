@@ -3,7 +3,7 @@ const KEY = 'current';
 const FORMAT = 'SwipeLook';
 const VERSION = 1;
 const categories = new Set([
-  'tops', 'bottoms', 'shoes', 'coats', 'socks', 'bags', 'accessories', 'dresses', 'hats', 'jewelry'
+  'tops', 'bottoms', 'shoes', 'coats', 'socks', 'bags', 'accessories', 'dresses', 'hats', 'jewelry', 'blouses', 'jackets', 'vests', 'glasses', 'necklaces'
 ]);
 let opening;
 let revision;
@@ -76,8 +76,22 @@ export async function loadCloset(seed) {
       try {
         record = read.result;
         if (record === undefined) {
-          record = { revision: 1, state: cleanState(typeof seed === 'function' ? seed() : seed) };
+          record = { catalog: 2, revision: 1, state: cleanState(typeof seed === 'function' ? seed() : seed) };
           store.add(record, KEY);
+        } else if (!record.catalog) {
+          const demos = typeof seed === 'function' ? seed() : seed;
+          const existing = new Set(record.state.items.map(item => item.id));
+          if (record.state.items.some(item => item.image.startsWith('art/'))) {
+            for (const item of demos.items) {
+              if (['scarf','blouse-demo','jacket','vest','pearls','beret'].includes(item.id) && !existing.has(item.id)) record.state.items.push(item);
+            }
+          }
+          for (const item of record.state.items) {
+            if (item.id === 'shades' && item.image === 'art/shades.svg' && item.category === 'accessories') item.category = 'glasses';
+          }
+          record.catalog = 2;
+          record.revision++;
+          store.put(record, KEY);
         }
       } catch (error) { failure = error; tx.abort(); }
     };
@@ -100,7 +114,7 @@ export async function saveCloset(state) {
         return;
       }
       next = revision + 1;
-      store.put({ revision: next, state }, KEY);
+      store.put({ catalog: 2, revision: next, state }, KEY);
     };
     tx.oncomplete = () => { revision = next; resolve(); };
     tx.onabort = () => reject(failure || tx.error || new Error('No se pudo guardar el clóset.'));
