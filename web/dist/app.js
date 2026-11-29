@@ -52,7 +52,27 @@ function fitting(){
         add,save:saveOutfit,shuffle:shuffleOutfit,guide
     });
 }
-function closet(){let items=state.items.filter(i=>filter==='all'||i.category===filter);screen.innerHTML='<div class="heading"><h1>Mi clóset</h1><button class="primary" data-action="add">＋ Prenda</button></div>'+guide()+'<div class="chips">'+Object.entries({all:'Todas',...categories}).map(([k,v])=>'<button data-filter="'+k+'" class="'+(k===filter?'on':'')+'">'+v+'</button>').join('')+'</div><div class="grid">'+items.map(i=>'<button class="card" data-item="'+esc(i.id)+'">'+pic(i)+'<small>'+categories[i.category]+'</small><span class="cardname">'+esc(i.name)+'</span></button>').join('')+'</div>'+(!items.length?'<p class="empty">Aquí aparecerán tus prendas de esta categoría.</p>':'');}
+function closet(){
+    const filters=Object.entries({all:'Todas',...categories}).map(([key,label])=>
+        '<button data-filter="'+key+'">'+label+'</button>'
+    ).join('');
+    screen.innerHTML='<div class="heading"><h1>Mi clóset</h1><button class="primary" data-action="add">＋ Prenda</button></div>'
+        +guide()+'<div class="chips" role="group" aria-label="Categorías">'+filters+'</div><div class="closet-results"></div>';
+    updateClosetFilter();
+}
+function updateClosetFilter(){
+    for(const button of screen.querySelectorAll('[data-filter]')){
+        const selected=button.dataset.filter===filter;
+        button.classList.toggle('on',selected);
+        button.setAttribute('aria-pressed',String(selected));
+    }
+    const items=state.items.filter(i=>filter==='all'||i.category===filter);
+    const cards=items.map(i=>'<button class="card" data-item="'+esc(i.id)+'">'+pic(i)
+        +'<small>'+categories[i.category]+'</small><span class="cardname">'+esc(i.name)+'</span></button>');
+    screen.querySelector('.closet-results').innerHTML=cards.length
+        ? '<div class="grid">'+cards.join('')+'</div>'
+        : '<p class="empty">Aquí aparecerán tus prendas de esta categoría.</p>';
+}
 function piecesOf(look){
     const pieces=look.items.map(id=>state.items.find(i=>i.id===id)).filter(Boolean);
     return pieces.sort((a,b)=>slots.indexOf(a.category)-slots.indexOf(b.category));
@@ -78,7 +98,7 @@ body.querySelectorAll('input[type=file]').forEach(input=>input.onchange=async()=
 $('#new').onsubmit=async e=>{e.preventDefault();let category=$('#category').value;if(!photo||!category)return;let i={id:crypto.randomUUID(),image:photo,name:$('#name').value.trim()||categories[category],category};if(await commit({...state,items:[i,...state.items]})){filter=category;if(tab==='probador'){selectSlot(category);picked[category]=i.id;}panel.close();render();say('Prenda guardada');}};}
 $('#backup').onclick=()=>{modal('Respaldo del clóset','<p>Guarda prendas, fotos y looks en un archivo. Puedes restaurarlo en este iPhone o llevarlo a otro.</p><div class="modalbuttons"><button class="primary" id="export">Exportar respaldo</button><label class="pick">Restaurar archivo<input type="file" accept=".json,application/json" id="import"></label></div>');$('#export').onclick=()=>downloadBackup(state);$('#import').onchange=async e=>{let file=e.target.files[0];e.target.value='';if(!file)return;try{let next=await readBackup(file);if(confirm('¿Reemplazar el clóset de este dispositivo por '+next.items.length+' prendas y '+next.looks.length+' looks?')&&await commit(next)){locks.clear();picked={};extras=[];upper='tops';dress=false;panel.close();render();say('Respaldo restaurado');}}catch(e){alert(e.message);}};};
 screen.onclick=async e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset;
-if(d.filter){filter=d.filter;render();return;}
+if(d.filter){filter=d.filter;b.focus({preventScroll:true});updateClosetFilter();return;}
 if(d.item){let i=state.items.find(i=>i.id===d.item);modal(i.name,'<div class="lookpics">'+pic(i)+'</div><button class="primary" id="try-item">Probar esta prenda</button><label>Categoría<select id="reclass">'+Object.entries(categories).map(([key,label])=>'<option value="'+key+'" '+(key===i.category?'selected':'')+'>'+label+'</option>').join('')+'</select></label><button id="move">Guardar categoría</button> <button id="remove">Eliminar prenda</button>');$('#try-item').onclick=()=>{
     selectSlot(i.category);locks.delete(current(i.category)?.id);picked[i.category]=i.id;locks.add(i.id);
     panel.close();location.hash='probador';say('Prenda fija para Aleatorio');
