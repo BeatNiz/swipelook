@@ -3,6 +3,16 @@ export const slots = [
   'dresses','vests','jackets','coats','bags','bottoms','socks','shoes'
 ];
 
+// Nominal width and maximum height on one visual scale. The selected photo
+// determines the row height, so a boot and a flat do not share a fixed box.
+const garmentSizes = {
+  hats: [47, 52], glasses: [32, 22], necklaces: [34, 46],
+  accessories: [43, 76], jewelry: [22, 30], bags: [58, 80],
+  tops: [100, 125], blouses: [98, 125], vests: [84, 114],
+  jackets: [106, 144], coats: [108, 180], dresses: [100, 195],
+  bottoms: [82, 168], socks: [29, 75], shoes: [47, 155]
+};
+
 function createRail(key, model, redraw) {
   const options=model.choices(key);
   const label=model.categories[key];
@@ -22,6 +32,8 @@ function createRail(key, model, redraw) {
     rail.append(button);
   }
   if(model.optional(key))action('×','Quitar','omit',()=>{model.remove(key);redraw();});
+  const [width, maxHeight]=garmentSizes[key];
+  rail.style.setProperty('--piece-width',width);
   if(!options.length){
     action('Agregar prenda','Agregar prenda','empty-rail',()=>model.add(key));
     return rail;
@@ -38,19 +50,28 @@ function createRail(key, model, redraw) {
   lock.onclick=()=>{model.toggleLock(key);showLock();};
   rail.append(lock);
   showLock();
+  let index=options.indexOf(model.current(key));
+  function sizeToSelection(){
+    const image=track.children[index]?.firstElementChild;
+    if(!image?.naturalWidth)return;
+    const height=Math.min(maxHeight,width*image.naturalHeight/image.naturalWidth);
+    rail.style.setProperty('--piece-height',String(height));
+  }
   for(const item of options){
     const frame=document.createElement('div');
     const image=new Image();
+    image.addEventListener('load',sizeToSelection,{once:true});
     image.src=item.image;image.alt=item.name;image.draggable=false;
     frame.append(image);track.append(frame);
   }
-  let index=options.indexOf(model.current(key));
+  sizeToSelection();
   counter.textContent=(index+1)+' / '+options.length;
   track.onscroll=()=>{
     if(!track.clientWidth)return;
     const next=Math.min(options.length-1,Math.max(0,Math.round(track.scrollLeft/track.clientWidth)));
     if(next!==index){
       index=next;
+      sizeToSelection();
       model.selectItem(key,options[next].id);
       showLock();
       counter.textContent=(next+1)+' / '+options.length;
