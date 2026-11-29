@@ -153,17 +153,12 @@ export async function editPhoto(file) {
     };
     control("cancel").onclick = () => dialog.close();
     control("save").onclick = () => {
-      const pixels = ctx.getImageData(0,0,canvas.width,canvas.height).data;
-      let transparent = false, visible = false;
-      for (let i = 3; i < pixels.length && !(transparent && visible); i += 4) {
-        transparent ||= pixels[i] < 255; visible ||= pixels[i] > 0;
-      }
-      if (!visible) {
+      const output = encodeGarmentCanvas(canvas, ctx);
+      if (!output) {
         const msg = dialog.querySelector(".error");
         msg.textContent = "No quedan píxeles visibles. Reduce la tolerancia, deshaz un trazo o elige Original.";
         msg.hidden = false; return;
       }
-      const output = canvas.toDataURL(transparent ? "image/png" : "image/jpeg", .84);
       if (output === "data:,") {
         const msg = dialog.querySelector(".error");
         msg.textContent = "No se pudo guardar la imagen. Intenta con una foto más pequeña.";
@@ -172,5 +167,110 @@ export async function editPhoto(file) {
       value = output; dialog.close();
     };
     dialog.showModal();
+  });
+}
+
+// Transparent padding would shrink the garment inside its mannequin slot.
+function encodeGarmentCanvas(canvas, ctx) {
+  const {width, height} = canvas;
+  const pixels = ctx.getImageData(0, 0, width, height).data;
+  let left = width, right = -1, top = height, bottom = -1, transparent = false;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const alpha = pixels[(y * width + x) * 4 + 3];
+      if (alpha < 255) transparent = true;
+      if (!alpha) continue;
+      left = Math.min(left, x); right = Math.max(right, x);
+      top = Math.min(top, y); bottom = y;
+    }
+  }
+  if (right < left) return null;
+  if (!transparent) return canvas.toDataURL("image/jpeg", .84);
+  if (left === 0 && top === 0 && right === width - 1 && bottom === height - 1)
+    return canvas.toDataURL("image/png");
+  const crop = document.createElement("canvas");
+  crop.width = right - left + 1; crop.height = bottom - top + 1;
+  crop.getContext("2d").drawImage(canvas, -left, -top);
+  return crop.toDataURL("image/png");
+}
+
+export function attachCutoutImport(form, onPhoto) {
+  const actions = form.querySelector(".modalbuttons");
+  const pasteButton = document.createElement("button");
+  pasteButton.type = "button";
+  pasteButton.textContent = "Pegar recorte";
+  actions.append(pasteButton);
+
+  const help = document.createElement("details");
+  help.style.margin = ".5rem 0 1rem";
+  help.innerHTML = `<summary>Recortar con Fotos en el iPhone</summary>
+    <ol><li>Abre la foto en Fotos. Mantén el dedo sobre la prenda hasta que se ilumine su contorno.</li>
+    <li>Toca <strong>Copiar</strong>. Regresa aquí, toca <strong>Pegar recorte</strong> y autoriza el pegado si iOS te lo pide.</li></ol>
+    <p>Si Fotos agrupa varias piezas, prueba con una foto de la prenda sola. También puedes abrir la foto en Galería y usar Quitar fondo o el borrador.</p>
+    <label>Pegado manual<textarea rows="1" aria-label="Pegar imagen copiada" placeholder="Mantén pulsado aquí y elige Pegar"></textarea></label>`;
+  actions.after(help);
+  const status = document.createElement("p");
+  status.setAttribute("role", "status");
+  status.style.margin = ".5rem 0";
+  status.hidden = true;
+  help.after(status);
+  const manual = help.querySelector("textarea");
+  const showMessage = text => {
+    status.textContent = text;
+    status.hidden = !text;
+  };
+  let editing = false;
+  async function importBlob(blob) {
+    if (editing || !form.isConnected) return;
+    editing = true;
+    try {
+      const image = await editPhoto(blob);
+      if (image && form.isConnected) {
+        onPhoto(image);
+        showMessage("Recorte listo para guardar.");
+      }
+    } catch (error) { showMessage(error.message); }
+    finally { editing = false; }
+  }
+  function manualPaste(message) {
+    help.open = true;
+    showMessage(message);
+    manual.focus();
+  }
+  pasteButton.onclick = async () => {
+    showMessage("");
+    if (typeof navigator.clipboard?.read !== "function") {
+      manualPaste("Mantén pulsado el campo de pegado manual y elige Pegar.");
+      return;
+    }
+    pasteButton.disabled = true;
+    try {
+      const items = await navigator.clipboard.read();
+      for (const item of items) {
+        const type = item.types.includes("image/png") ? "image/png" :
+          item.types.find(value => /^image\/(jpeg|webp|heic|heif)$/i.test(value));
+        if (type) {
+          await importBlob(await item.getType(type));
+          return;
+        }
+      }
+      manualPaste("Copia una prenda en Fotos y vuelve a pegarla aquí.");
+    } catch {
+      manualPaste("Usa el pegado manual o importa el recorte guardado desde Galería.");
+    } finally { pasteButton.disabled = false; }
+  };
+  form.addEventListener("paste", event => {
+    const files = [...(event.clipboardData?.files ?? [])];
+    const image = files.find(file => file.type === "image/png") ??
+      files.find(file => file.type.startsWith("image/"));
+    if (!image) {
+      if (event.target === manual) {
+        event.preventDefault();
+        showMessage("El portapapeles no contiene una imagen. Copia el sujeto desde Fotos.");
+      }
+      return;
+    }
+    event.preventDefault();
+    importBlob(image);
   });
 }

@@ -1,3 +1,4 @@
+import {catalog,catalogImages,refreshSample} from './catalog.js';
 const STORE = 'wardrobe';
 const KEY = 'current';
 const FORMAT = 'SwipeLook';
@@ -38,7 +39,7 @@ function cleanState(state) {
     if (!item || !validId(item.id) || ids.has(item.id) || !categories.has(item.category) ||
         typeof item.name !== 'string' || typeof item.image !== 'string') invalid();
     const image = item.image;
-    if (!/^art\/[\w-]+\.svg$/.test(image)) {
+    if (!catalogImages.has(image) && !/^art\/[\w-]+\.svg$/.test(image)) {
       const header = /^data:image\/(jpeg|jpg|png|webp);base64,/i.exec(image);
       if (!header) invalid();
       const encoded = image.slice(header[0].length);
@@ -51,7 +52,7 @@ function cleanState(state) {
       if (type === 'webp' && (!magic.startsWith('RIFF') || magic.slice(8, 12) !== 'WEBP')) invalid();
     }
     ids.add(item.id);
-    return { id: item.id, name: item.name, category: item.category, image };
+    return refreshSample({ id: item.id, name: item.name, category: item.category, image });
   });
   const lookIds = new Set();
   const looks = state.looks.map(look => {
@@ -76,7 +77,7 @@ export async function loadCloset(seed) {
       try {
         record = read.result;
         if (record === undefined) {
-          record = { catalog: 2, revision: 1, state: cleanState(typeof seed === 'function' ? seed() : seed) };
+          record = { catalog: 3, revision: 1, state: cleanState(typeof seed === 'function' ? seed() : seed) };
           store.add(record, KEY);
         } else if (!record.catalog) {
           const demos = typeof seed === 'function' ? seed() : seed;
@@ -90,6 +91,16 @@ export async function loadCloset(seed) {
             if (item.id === 'shades' && item.image === 'art/shades.svg' && item.category === 'accessories') item.category = 'glasses';
           }
           record.catalog = 2;
+          record.revision++;
+          store.put(record, KEY);
+        }
+        if (record.catalog === 2) {
+          const hadDemo = record.state.items.some(item=>item.image.startsWith('art/'));
+          record.state.items = record.state.items.map(refreshSample);
+          if(hadDemo && !record.state.items.some(item=>item.id==='dress-demo')){
+            record.state.items.push(catalog.find(item=>item.id==='dress-demo'));
+          }
+          record.catalog = 3;
           record.revision++;
           store.put(record, KEY);
         }
@@ -114,7 +125,7 @@ export async function saveCloset(state) {
         return;
       }
       next = revision + 1;
-      store.put({ catalog: 2, revision: next, state }, KEY);
+      store.put({ catalog: 3, revision: next, state }, KEY);
     };
     tx.oncomplete = () => { revision = next; resolve(); };
     tx.onabort = () => reject(failure || tx.error || new Error('No se pudo guardar el clóset.'));

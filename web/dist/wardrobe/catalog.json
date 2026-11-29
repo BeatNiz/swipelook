@@ -1,0 +1,202 @@
+[
+  {
+    "id": "top-1",
+    "name": "Blazer a cuadros",
+    "width": 366,
+    "height": 367,
+    "author": "Farrukh Nauman · RISE, Wargön Innovation y Myrorna; preparación de imágenes por Nilanjan-2002",
+    "source": "https://huggingface.co/datasets/Nilanjan-2002/fashion-second-hand-front-only-rgb/viewer/default/train?row=219",
+    "license": "CC BY 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "id": "top-2",
+    "name": "Cárdigan terracota",
+    "width": 349,
+    "height": 298,
+    "author": "Farrukh Nauman · RISE, Wargön Innovation y Myrorna; preparación de imágenes por Nilanjan-2002",
+    "source": "https://huggingface.co/datasets/Nilanjan-2002/fashion-second-hand-front-only-rgb/viewer/default/train?row=134",
+    "license": "CC BY 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "id": "top-3",
+    "name": "Camisa azul cielo",
+    "width": 360,
+    "height": 273,
+    "author": "Farrukh Nauman · RISE, Wargön Innovation y Myrorna; preparación de imágenes por Nilanjan-2002",
+    "source": "https://huggingface.co/datasets/Nilanjan-2002/fashion-second-hand-front-only-rgb/viewer/default/train?row=135",
+    "license": "CC BY 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "id": "bottom-1",
+    "name": "Falda de pliegues",
+    "width": 320,
+    "height": 283,
+    "author": "Farrukh Nauman · RISE, Wargön Innovation y Myrorna; preparación de imágenes por Nilanjan-2002",
+    "source": "https://huggingface.co/datasets/Nilanjan-2002/fashion-second-hand-front-only-rgb/viewer/default/train?row=2274",
+    "license": "CC BY 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "id": "bottom-2",
+    "name": "Jeans azules",
+    "width": 205,
+    "height": 402,
+    "author": "Farrukh Nauman · RISE, Wargön Innovation y Myrorna; preparación de imágenes por Nilanjan-2002",
+    "source": "https://huggingface.co/datasets/Nilanjan-2002/fashion-second-hand-front-only-rgb/viewer/default/train?row=2302",
+    "license": "CC BY 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "id": "bottom-3",
+    "name": "Minifalda negra",
+    "width": 237,
+    "height": 215,
+    "author": "Farrukh Nauman · RISE, Wargön Innovation y Myrorna; preparación de imágenes por Nilanjan-2002",
+    "source": "https://huggingface.co/datasets/Nilanjan-2002/fashion-second-hand-front-only-rgb/viewer/default/train?row=2242",
+    "license": "CC BY 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "id": "shoe-1",
+    "name": "Zapatos de satén",
+    "width": 344,
+    "height": 143,
+    "author": "The Metropolitan Museum of Art · Brooklyn Museum Costume Collection at The Metropolitan Museum of Art, Gift of the Brooklyn Museum, 2009; Gift of Mrs. Alvah E. Reed, 1966",
+    "source": "https://www.metmuseum.org/art/collection/search/156287",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "id": "shoe-2",
+    "name": "Tenis amarillos",
+    "width": 394,
+    "height": 172,
+    "author": "Karldmartini",
+    "source": "https://commons.wikimedia.org/wiki/File:Alexander_McQueen_Cupsole_Sneaker_in_yellow_suede.gif",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "id": "shoe-3",
+    "name": "Botines marfil",
+    "width": 113,
+    "height": 383,
+    "author": "The Metropolitan Museum of Art · Brooklyn Museum Costume Collection at The Metropolitan Museum of Art, Gift of the Brooklyn Museum, 2009; Gift of Amelia Beard Hollenback, 1966",
+    "source": "https://www.metmuseum.org/art/collection/search/169737",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "id": "coat",
+    "name": "Abrigo mandarina",
+    "width": 344,
+    "height": 494,
+    "author": "Farrukh Nauman · RISE, Wargön Innovation y Myrorna; preparación de imágenes por Nilanjan-2002",
+    "source": "https://huggingface.co/datasets/Nilanjan-2002/fashion-second-hand-front-only-rgb/viewer/default/train?row=6053",
+    "license": "CC BY 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "id": "socks",
+    "name": "Calcetines oscuros",
+    "width": 222,
+    "height": 428,
+    "author": "The Metropolitan Museum of Art · Brooklyn Museum Costume Collection at The Metropolitan Museum of Art, Gift of the Brooklyn Museum, 2009; Gift of E. C. Schuller in memory of Marjorie Mary Ketrick Schuller, 1964",
+    "source": "https://www.metmuseum.org/art/collection/search/156817",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "id": "bag",
+    "name": "Bolso dorado",
+    "width": 418,
+    "height": 279,
+    "author": "Digital Public Library of America · colección Bonnie Blake",
+    "source": "https://commons.wikimedia.org/wiki/File:Gold_Leather_Handbag_Used_by_Bonnie_Blake_-_DPLA_-_5d0ae99f5e63f67ca529ae64572b77a5_(page_1).jpg",
+    "license": "Public domain",
+    "licenseURL": "https://creativecommons.org/publicdomain/mark/1.0/"
+  },
+  {
+    "id": "shades",
+    "name": "Gafas de sol negras",
+    "width": 474,
+    "height": 240,
+    "author": "Aleksey Pogrebnoj-Alexandroff",
+    "source": "https://commons.wikimedia.org/wiki/File:Perforated_eyeglasses.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+    "id": "scarf",
+    "name": "Estola de encaje",
+    "width": 310,
+    "height": 520,
+    "author": "The Metropolitan Museum of Art · Brooklyn Museum Costume Collection at The Metropolitan Museum of Art, Gift of the Brooklyn Museum, 2009; Gift of Charlotte R. Stillman, 1951",
+    "source": "https://www.metmuseum.org/art/collection/search/157629",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "id": "blouse-demo",
+    "name": "Blusa floral amarilla",
+    "width": 361,
+    "height": 245,
+    "author": "Farrukh Nauman · RISE, Wargön Innovation y Myrorna; preparación de imágenes por Nilanjan-2002",
+    "source": "https://huggingface.co/datasets/Nilanjan-2002/fashion-second-hand-front-only-rgb/viewer/default/train?row=184",
+    "license": "CC BY 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "id": "jacket",
+    "name": "Chamarra azul marino",
+    "width": 336,
+    "height": 338,
+    "author": "Farrukh Nauman · RISE, Wargön Innovation y Myrorna; preparación de imágenes por Nilanjan-2002",
+    "source": "https://huggingface.co/datasets/Nilanjan-2002/fashion-second-hand-front-only-rgb/viewer/default/train?row=2271",
+    "license": "CC BY 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "id": "vest",
+    "name": "Chaleco verde botella",
+    "width": 257,
+    "height": 315,
+    "author": "Farrukh Nauman · RISE, Wargön Innovation y Myrorna; preparación de imágenes por Nilanjan-2002",
+    "source": "https://huggingface.co/datasets/Nilanjan-2002/fashion-second-hand-front-only-rgb/viewer/default/train?row=2256",
+    "license": "CC BY 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+    "id": "pearls",
+    "name": "Collar negro y dorado",
+    "width": 353,
+    "height": 520,
+    "author": "The Metropolitan Museum of Art · Gift of Molli and Susan Uebelacker, 1944",
+    "source": "https://www.metmuseum.org/art/collection/search/124425",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "id": "beret",
+    "name": "Boina granate",
+    "width": 462,
+    "height": 219,
+    "author": "\nBeret Industries Limited",
+    "source": "https://commons.wikimedia.org/wiki/File:Beret_(AM_2001.25.1168-1).jpg",
+    "license": "CC BY 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/4.0"
+  },
+  {
+    "id": "dress-demo",
+    "name": "Vestido azul noche",
+    "width": 394,
+    "height": 420,
+    "author": "Farrukh Nauman · RISE, Wargön Innovation y Myrorna; preparación de imágenes por Nilanjan-2002",
+    "source": "https://huggingface.co/datasets/Nilanjan-2002/fashion-second-hand-front-only-rgb/viewer/default/train?row=132",
+    "license": "CC BY 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/4.0/"
+  }
+]

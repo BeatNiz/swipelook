@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 480" fill="none">
+  <defs>
+    <linearGradient id="linen" x2="1" y2=".18" gradientUnits="objectBoundingBox">
+      <stop stop-color="#c2af95"/><stop offset=".27" stop-color="#e6d8c3"/><stop offset=".55" stop-color="#f4e9d5"/><stop offset="1" stop-color="#c8b59c"/>
+    </linearGradient>
+    <linearGradient id="head" x1=".1" y1=".1" x2=".9" y2=".85" gradientUnits="objectBoundingBox">
+      <stop stop-color="#efe4d2"/><stop offset=".55" stop-color="#e3d3bc"/><stop offset="1" stop-color="#c3ad93"/>
+    </linearGradient>
+    <linearGradient id="joint" x2=".9" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#cbbba7"/><stop offset="1" stop-color="#ae9880"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#9f8c76" stroke-width="1" stroke-linejoin="round">
+    <!-- A symmetrical articulated tailor's figure, drawn front-on. -->
+    <g id="left-leg">
+      <path fill="url(#linen)" d="M78 202Q78 199 91 199Q102 199 107 211L103 264Q101 288 100 305Q98 316 91 317Q84 315 83 304L78 260Q74 226 78 202Z"/>
+      <ellipse fill="url(#joint)" cx="91" cy="316" rx="8.5" ry="9.5"/>
+      <path fill="url(#linen)" d="M84 318Q92 321 99 317Q104 343 96 379L90 421Q87 429 80 423L81 386Q80 368 79 348Q78 330 84 318Z"/>
+      <path fill="url(#head)" d="M80 422Q85 427 91 422L90 440Q89 445 81 446L66 447Q62 445 67 441L77 432Z"/>
+    </g>
+    <use href="#left-leg" transform="translate(220) scale(-1 1)"/>
+    <g id="left-arm">
+      <path fill="url(#linen)" d="M70 94Q61 94 57 104Q52 117 50 136L43 167Q42 175 48 178Q54 180 57 172L71 137Q82 112 78 102Z"/>
+      <ellipse cx="48" cy="178" rx="6.6" ry="7" fill="url(#joint)"/>
+      <path fill="url(#linen)" d="M42 180Q48 185 54 180Q54 197 49 210L39 238Q37 242 32 239L36 212Q36 191 42 180Z"/>
+      <path fill="url(#head)" d="M32 238Q36 241 40 238L40 247L42 255Q42 257 40 256L37 252L34 263Q31 269 28 262L27 254Z"/>
+    </g>
+    <use href="#left-arm" transform="translate(220) scale(-1 1)"/>
+    <path fill="url(#linen)" d="M99 72Q103 76 110 76Q117 76 121 72L122 84Q127 89 145 92Q152 94 154 101Q151 116 143 129Q135 145 133 159Q131 173 137 188Q145 205 142 218Q129 224 117 222L110 217L103 222Q91 224 78 218Q75 205 83 188Q89 174 87 159Q85 145 77 129Q69 116 66 101Q68 94 75 92Q93 89 98 84Z"/>
+    <path d="M99 78Q110 81 121 78M98 86Q108 93 122 86M86 166Q110 173 134 166M110 91V215" stroke="#bcaa94" stroke-width=".7" stroke-dasharray="2 2"/>
+    <path fill="url(#head)" d="M88 43Q86 29 95 20Q102 13 111 14Q127 14 132 29Q136 39 132 53Q130 66 120 74Q114 80 109 79Q102 78 97 72Q89 61 88 43Z"/>
+  </g>
+</svg>
