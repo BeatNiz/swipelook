@@ -1,12 +1,12 @@
 // Increment the release when changing the app shell or bundled illustrations.
 const prefix = 'swipelook-shell:' + self.registration.scope + ':';
-const cacheName = prefix + '5';
+const cacheName = prefix + '6';
 const illustrationNames = [
   'top-1', 'top-2', 'top-3', 'bottom-1', 'bottom-2', 'bottom-3',
   'shoe-1', 'shoe-2', 'shoe-3', 'bag', 'socks', 'coat', 'shades', 'bunny', 'beret', 'pearls', 'vest', 'jacket', 'scarf'
 ];
 const files = [
-  'index.html', 'style.css', 'app.js', 'photo.js', 'store.js', 'manifest.webmanifest', 'studio.js', 'studio.css', 'catalog.js',
+  'index.html', 'style.css', 'app.js', 'photo.js', 'store.js', 'manifest.webmanifest', 'studio.js', 'studio.css', 'catalog.js', 'share.js',
   'wardrobe/credits.html',
   ...['dress-demo','top-1','top-2','top-3','bottom-1','bottom-2','bottom-3','shoe-1','shoe-2','shoe-3','coat','socks','bag','shades','scarf','blouse-demo','jacket','vest','pearls','beret'].map(id=>'wardrobe/'+id+'.webp'),
   ...illustrationNames.map(name => 'art/' + name + '.svg'),

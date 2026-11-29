@@ -26,6 +26,18 @@ function createRail(key, model, redraw) {
     action('Agregar prenda','Agregar prenda','empty-rail',()=>model.add(key));
     return rail;
   }
+  const lock=document.createElement('button');
+  lock.className='rail-lock';
+  function showLock(){
+    const fixed=model.isLocked(key);
+    lock.textContent=fixed?'🔒':'🔓';
+    lock.setAttribute('aria-label','Fijar para Aleatorio · '+label);
+    lock.setAttribute('aria-pressed',String(fixed));
+    lock.title=fixed?'Liberar prenda':'Fijar prenda para Aleatorio';
+  }
+  lock.onclick=()=>{model.toggleLock(key);showLock();};
+  rail.append(lock);
+  showLock();
   for(const item of options){
     const frame=document.createElement('div');
     const image=new Image();
@@ -40,6 +52,7 @@ function createRail(key, model, redraw) {
     if(next!==index){
       index=next;
       model.selectItem(key,options[next].id);
+      showLock();
       counter.textContent=(next+1)+' / '+options.length;
     }
   };
@@ -53,7 +66,7 @@ function createRail(key, model, redraw) {
 }
 
 export function mountStudio(host, model) {
-  host.innerHTML=`<div class="heading"><h1>El probador</h1><button class="shuffle">Aleatorio</button></div>
+  host.innerHTML=`<div class="heading"><h1>El probador</h1><div class="actions"><button class="share">Compartir</button><button class="shuffle">Aleatorio</button></div></div>
   <div class="swipe-stage"><div class="pattern"></div><div class="rail-tools"><select aria-label="Añadir o cambiar categoría"></select><button class="primary save">Guardar look</button></div>
   <div class="rail-board" aria-label="Prendas del conjunto"></div></div><div class="studio-guide">${model.guide()}</div>`;
   const chooser=host.querySelector('select');
@@ -70,5 +83,6 @@ export function mountStudio(host, model) {
   chooser.onchange=()=>{if(chooser.value){model.select(chooser.value);draw();}};
   host.querySelector('.shuffle').onclick=()=>{model.shuffle();draw();};
   host.querySelector('.save').onclick=model.save;
+  host.querySelector('.share').onclick=model.share;
   draw();
 }

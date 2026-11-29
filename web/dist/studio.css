@@ -19,4 +19,10 @@
 .card .saved-pieces img,#modalBody .saved-pieces img{width:100%;height:64px;object-fit:contain;margin:0}
 #modalBody .saved-pieces img{height:80px}
 @media(max-height:650px){.rail-board{height:clamp(280px,62svh,440px)}}
-
+.swipe-rail .rail-lock{top:2px;right:4px;min-width:32px;height:28px;font-size:15px;border:0;background:var(--field)}
+.swipe-rail:has(.omit) .rail-lock{right:32px}
+.rail-lock[aria-pressed=true]{background:var(--acid);outline:1px solid var(--muted)}
+.share-preview img{display:block;max-height:48svh;max-width:100%;margin:0 auto 12px;border-radius:8px}
+.share-preview a{align-self:center;color:inherit}.share-preview button[hidden]{display:none}
+#try-item{margin:8px 0 14px}
+@media(max-width:440px){.heading:has(.shuffle){flex-wrap:wrap}.heading:has(.shuffle) h1{font-size:2rem}.heading .actions{gap:4px}}
