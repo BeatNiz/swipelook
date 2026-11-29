@@ -1,78 +1,74 @@
-import {renderAvatar} from './avatar.js';
-
 export const slots = [
   'hats','glasses','necklaces','accessories','jewelry','tops','blouses',
   'dresses','vests','jackets','coats','bags','bottoms','socks','shoes'
 ];
 
-// The editor has one fixed-size stage. Changing equipment updates that stage in place.
-export function mountStudio(host, model) {
-  const {categories, choices, current, equipped, select, selectItem, remove, add, save, shuffle, guide} = model;
-  let active = model.active;
-  host.innerHTML = `<div class="heading"><h1>El probador</h1><button type="button" class="shuffle">Aleatorio</button></div>
-    <div class="studio"><section class="mirror" aria-label="Maniquí de cuerpo completo">
-    <div class="pattern"></div><div class="mirror-head"><h2>Tu maniquí</h2><span class="equipped-count"></span></div>
-    <div class="avatar-stage"></div></section>
-    <section class="equipment" aria-label="Equipar prendas">
-    <div class="worn-slots" aria-label="Piezas del look"></div>
-    <label class="slot-label" for="equipment-slot">Parte del conjunto</label><select id="equipment-slot"></select>
-    <div class="picker-row"><button class="previous" aria-label="Prenda anterior">‹</button><div class="choice"><img class="item-photo" alt=""><div><span class="chosen"></span><small class="position"></small></div></div><button class="next" aria-label="Prenda siguiente">›</button></div>
-    <div class="equip-actions"><button class="slot-action"></button><button class="primary save">Guardar look</button></div>
-    </section></div><div class="studio-guide">${guide()}</div>`;
-  const find = s=>host.querySelector(s);
-  const selector = find('select');
-  for (const key of slots) selector.add(new Option(categories[key],key));
-  const draw = ()=>{
-    const worn = equipped();
-    renderAvatar(find('.avatar-stage'), worn);
-    find('.equipped-count').textContent = worn.length+' piezas';
-    selector.value = active;
-    for (const opt of selector.options) opt.textContent = categories[opt.value]+(worn.some(i=>i.category===opt.value)?' · puesta':'');
-    const bar = find('.worn-slots'), offset = bar.scrollLeft;
-    bar.replaceChildren(...worn.map(piece=>{
-      const button=document.createElement('button');
-      button.type='button';
-      button.textContent=categories[piece.category];
-      button.setAttribute('aria-pressed',String(piece.category===active));
-      button.onclick=()=>{active=piece.category;select(active);draw();};
-      return button;
-    }));
-    bar.scrollLeft=offset;
-    const options = choices(active), item = current(active);
-    const thumb = find('.item-photo');
-    thumb.hidden=!item;
-    if(item)thumb.src=item.image;
-    find('.chosen').textContent = item?.name ?? 'Sin prendas';
-    find('.position').textContent = options.length ? (options.indexOf(item)+1)+' de '+options.length : categories[active];
-    for (const button of host.querySelectorAll('.previous,.next')) button.disabled = options.length<2;
-    const action = find('.slot-action');
-    action.textContent = options.length ? 'Quitar del look' : 'Agregar prenda';
-    action.hidden = options.length>0 && !model.optional(active);
-    action.disabled = options.length>0 && !worn.some(i=>i.category===active);
-  };
-  function change(step) {
-    const options = choices(active);
-    if(options.length<2)return;
-    selectItem(active,options[(options.indexOf(current(active))+step+options.length)%options.length].id);
-    draw();
+function createRail(key, model, redraw) {
+  const options=model.choices(key);
+  const label=model.categories[key];
+  const rail=document.createElement('section');
+  rail.className='swipe-rail';
+  rail.setAttribute('aria-label',label);
+  rail.innerHTML='<div class="rail-head"><strong></strong><small></small></div><div class="rail-track"></div>';
+  rail.querySelector('strong').textContent=label;
+  const track=rail.querySelector('.rail-track');
+  const counter=rail.querySelector('small');
+  function action(text, description, cls, handler) {
+    const button=document.createElement('button');
+    button.textContent=text;
+    button.setAttribute('aria-label',description+' · '+label);
+    button.className=cls;
+    button.onclick=handler;
+    rail.append(button);
   }
-  selector.onchange = ()=>{active=selector.value;select(active);draw();};
-  find('.previous').onclick=()=>change(-1);
-  find('.next').onclick=()=>change(1);
-  find('.shuffle').onclick=()=>{shuffle();draw();};
-  find('.save').onclick=save;
-  find('.slot-action').onclick=()=>{
-    if(!choices(active).length){add(active);return;}
-    remove(active);active=model.baseKey();select(active);draw();
+  if(model.optional(key))action('×','Quitar','omit',()=>{model.remove(key);redraw();});
+  if(!options.length){
+    action('Agregar prenda','Agregar prenda','empty-rail',()=>model.add(key));
+    return rail;
+  }
+  for(const item of options){
+    const frame=document.createElement('div');
+    const image=new Image();
+    image.src=item.image;image.alt=item.name;image.draggable=false;
+    frame.append(image);track.append(frame);
+  }
+  let index=options.indexOf(model.current(key));
+  counter.textContent=(index+1)+' / '+options.length;
+  track.onscroll=()=>{
+    if(!track.clientWidth)return;
+    const next=Math.min(options.length-1,Math.max(0,Math.round(track.scrollLeft/track.clientWidth)));
+    if(next!==index){
+      index=next;
+      model.selectItem(key,options[next].id);
+      counter.textContent=(next+1)+' / '+options.length;
+    }
   };
-  const mirror=find('.mirror');
-  let start;
-  mirror.addEventListener('touchstart', e=>{const t=e.touches[0];start=[t.clientX,t.clientY];},{passive:true});
-  mirror.addEventListener('touchend',e=>{
-    if(!start)return;
-    const t=e.changedTouches[0], dx=t.clientX-start[0], dy=t.clientY-start[1];
-    if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)*1.5)change(dx<0?1:-1);
-    start=null;
-  },{passive:true});
+  const step=delta=>track.scrollTo({left:((index+delta+options.length)%options.length)*track.clientWidth,behavior:'smooth'});
+  if(options.length>1){
+    action('‹','Anterior','back',()=>step(-1));
+    action('›','Siguiente','forward',()=>step(1));
+  }
+  requestAnimationFrame(()=>{if(track.isConnected)track.scrollLeft=index*track.clientWidth;});
+  return rail;
+}
+
+export function mountStudio(host, model) {
+  host.innerHTML=`<div class="heading"><h1>El probador</h1><button class="shuffle">Aleatorio</button></div>
+  <div class="swipe-stage"><div class="pattern"></div><div class="rail-tools"><select aria-label="Añadir o cambiar categoría"></select><button class="primary save">Guardar look</button></div>
+  <div class="rail-board" aria-label="Prendas del conjunto"></div></div><div class="studio-guide">${model.guide()}</div>`;
+  const chooser=host.querySelector('select');
+  const board=host.querySelector('.rail-board');
+  function draw() {
+    const keys=model.enabled();
+    chooser.replaceChildren(new Option('Capas y prendas…',''));
+    for(const key of slots){
+      if(!keys.includes(key))chooser.add(new Option(model.categories[key],key));
+    }
+    board.classList.toggle('compact',keys.length>4);
+    board.replaceChildren(...keys.map(k=>createRail(k,model,draw)));
+  }
+  chooser.onchange=()=>{if(chooser.value){model.select(chooser.value);draw();}};
+  host.querySelector('.shuffle').onclick=()=>{model.shuffle();draw();};
+  host.querySelector('.save').onclick=model.save;
   draw();
 }
